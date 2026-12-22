@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Пульс Продаж — Аналитика продаж и KPI отдела</title>
+  <style>
+    :root {
+      --bg-page: #f3f6fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --teal-50: #f0fdfa;
+      --indigo-500: #4f46e5;
+      --sky-500: #0ea5e9;
+
+      --success-text: #0f766e;
+      --success-bg: #ccfbf1;
+      --warning-text: #b45309;
+      --warning-bg: #fef3c7;
+      --danger-text: #be123c;
+      --danger-bg: #ffe4e6;
+      --neutral-text: #475569;
+      --neutral-bg: #f1f5f9;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Шапка */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-600), var(--teal-500));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .header-controls::-webkit-scrollbar {
+      display: none;
+    }
+
+    .period-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .period-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .period-btn:hover {
+      color: var(--text-main);
+    }
+
+    .period-btn.active {
+      background: var(--bg-card);
+      color: var(--blue-600);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-select {
+      appearance: none;
+      background-color: var(--bg-card);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 30px 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .header-select:hover,
+    .header-select:focus {
+      border-color: var(--blue-600);
+      outline: none;
+    }
+
+    .btn-export {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      transition: var(--transition);
+    }
+
+    .btn-export:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+    }
+
+    .btn-export:active {
+      transform: translateY(0);
+    }
+
+    /* Основной контейнер */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-heading h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .page-heading-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal-500);
+      display: inline-block;
+    }
+
+    /* KPI Карточки */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue-600), var(--teal-500));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card:hover::before {
+      opacity: 1;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.blue {
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+
+    .kpi-icon.teal {
+      background: var(--teal-50);
+      color: var(--teal-600);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .kpi-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .delta-badge.up {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .delta-badge.down {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .kpi-compare {
+      color: var(--text-muted);
+    }
+
+    /* Прогресс-бар для плана в 4-й карточке */
+    .plan-track {
+      width: 100%;
+      height: 6px;
+      background: var(--neutral-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .plan-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-600), var(--teal-500));
+      transition: width 0.45s ease;
+    }
+
+    /* Графики */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    /* Контейнер линейного/столбчатого SVG-графика */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translate(-50%, -105%);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 20;
+      min-width: 165px;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -112%);
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 4px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 3px;
+    }
+
+    .tooltip-row span:first-child {
+      color: #94a3b8;
+    }
+
+    .tooltip-row strong {
+      color: #fff;
+    }
+
+    /* Диаграмма распределения по категориям */
+    .donut-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .donut-center-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .donut-center-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .donut-segment {
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+      cursor: pointer;
+    }
+
+    .category-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .category-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .category-item:hover,
+    .category-item.active {
+      background: var(--bg-subtle);
+    }
+
+    .category-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .category-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .category-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .category-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .category-bar-track {
+      width: 100%;
+      height: 5px;
+      background: var(--neutral-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .category-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Таблица сделок */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .table-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 250px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--bg-card);
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .status-pills {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .status-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .status-pill.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #fff;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 13.5px;
+    }
+
+    thead {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease;
+    }
+
+    th.sortable:hover {
+      color: var(--blue-600);
+    }
+
+    .sort-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    .deal-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .client-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .deal-amount {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-paid {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-paid::before {
+      background: var(--teal-600);
+    }
+
+    .status-progress {
+      background: var(--blue-50);
+      color: var(--blue-700);
+    }
+
+    .status-progress::before {
+      background: var(--blue-600);
+    }
+
+    .status-postponed {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .status-postponed::before {
+      background: #d97706;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Уведомление о выгрузке */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Адаптивность */
+    @media (max-width: 1120px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .header-controls {
+        justify-content: flex-start;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 12px 16px;
+      }
+
+      .container {
+        padding: 16px;
+        gap: 16px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-value {
+        font-size: 24px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .chart-wrap {
+        height: 240px;
+      }
+
+      .search-box {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .table-tools-right {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Шапка -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Пульс Продаж</div>
+          <div class="brand-subtitle">Оперативный контроль отдела</div>
+        </div>
+      </div>
+
+      <nav class="header-controls" aria-label="Фильтры и действия">
+        <div class="period-switch" role="group" aria-label="Выбор периода">
+          <button type="button" class="period-btn" data-period="month">Месяц</button>
+          <button type="button" class="period-btn" data-period="quarter">Квартал</button>
+          <button type="button" class="period-btn active" data-period="year">Год</button>
+        </div>
+
+        <select id="managerFilter" class="header-select" aria-label="Фильтр по менеджеру">
+          <option value="all">Менеджер: Все</option>
+          <option value="Смирнов">Смирнов</option>
+          <option value="Козлова">Козлова</option>
+          <option value="Волков">Волков</option>
+          <option value="Морозова">Морозова</option>
+        </select>
+
+        <select id="directionFilter" class="header-select" aria-label="Фильтр по направлению">
+          <option value="all">Направление: Все</option>
+          <option value="Корпоратив">Корпоратив</option>
+          <option value="Розница">Розница</option>
+          <option value="Лицензии">Лицензии</option>
+          <option value="Сервис">Сервис</option>
+        </select>
+
+        <button type="button" id="exportBtn" class="btn-export">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Выгрузить таблицу
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Заголовок раздела -->
+    <section class="page-heading">
+      <div>
+        <h1>Аналитика продаж и KPI отдела</h1>
+      </div>
+      <div class="page-heading-meta">
+        <span class="meta-dot"></span>
+        <span id="activePeriodLabel">Период: 2026 год (Янв — Дек)</span>
+      </div>
+    </section>
+
+    <!-- 4 KPI карточки -->
+    <section class="kpi-grid" aria-label="Ключевые показатели эффективности">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Общая выручка</span>
+          <div class="kpi-icon blue" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3h7a4 4 0 0 1 0 8H6z"></path>
+              <path d="M6 11v10"></path>
+              <path d="M4 15h8"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiRevenue">0 ₽</div>
+        <div class="kpi-footer">
+          <span class="delta-badge up" id="kpiRevenueDelta">+0%</span>
+          <span class="kpi-compare">к прошлому периоду</span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Количество сделок</span>
+          <div class="kpi-icon teal" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiDeals">0</div>
+        <div class="kpi-footer">
+          <span class="delta-badge up" id="kpiDealsDelta">+0%</span>
+          <span class="kpi-compare">к прошлому периоду</span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Средний чек</span>
+          <div class="kpi-icon blue" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiAvgCheck">0 ₽</div>
+        <div class="kpi-footer">
+          <span class="delta-badge up" id="kpiAvgDelta">+0%</span>
+          <span class="kpi-compare">к прошлому периоду</span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Выполнение плана</span>
+          <div class="kpi-icon teal" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiPlan">0%</div>
+        <div class="plan-track" aria-hidden="true">
+          <div class="plan-fill" id="kpiPlanBar" style="width: 0%"></div>
+        </div>
+        <div class="kpi-footer">
+          <span class="delta-badge up" id="kpiPlanDelta">+0%</span>
+          <span class="kpi-compare" id="kpiPlanTarget">План: 0 ₽</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Визуализации -->
+    <section class="charts-grid">
+      <!-- График выручки по месяцам -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Динамика выручки по месяцам</h2>
+            <p class="card-subtitle">Наведите на точку графика для просмотра деталей за месяц</p>
+          </div>
+          <div class="chart-legend-inline">
+            <span><i class="legend-dot" style="background: var(--blue-600);"></i>Факт</span>
+            <span><i class="legend-dot" style="background: var(--teal-500);"></i>План</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="revenueChartWrap">
+          <svg id="revenueChartSvg" class="chart-svg" role="img" aria-label="График выручки по месяцам"></svg>
+          <div id="chartTooltip" class="chart-tooltip"></div>
+        </div>
+      </article>
+
+      <!-- Диаграмма распределения по категориям -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Продажи по направлениям</h2>
+            <p class="card-subtitle">Доля каждого направления в общей выручке</p>
+          </div>
+        </div>
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg id="donutSvg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Диаграмма распределения продаж по категориям"></svg>
+            <div class="donut-center">
+              <span class="donut-center-label" id="donutCenterLabel">Всего</span>
+              <span class="donut-center-value" id="donutCenterValue">0 ₽</span>
+            </div>
+          </div>
+          <div class="category-list" id="categoryList"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Таблица последних сделок -->
+    <section class="card">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="card-title">Последние сделки</h2>
+          <p class="card-subtitle">Поиск по клиенту или менеджеру, фильтрация и сортировка по сумме</p>
+        </div>
+
+        <div class="table-tools-right">
+          <div class="status-pills" role="group" aria-label="Фильтр по статусу">
+            <button type="button" class="status-pill active" data-status="all">Все</button>
+            <button type="button" class="status-pill" data-status="Оплачено">Оплачено</button>
+            <button type="button" class="status-pill" data-status="В работе">В работе</button>
+            <button type="button" class="status-pill" data-status="Отложено">Отложено</button>
+          </div>
+
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Поиск по клиенту, номеру, менеджеру..."
+              aria-label="Поиск сделок"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Номер</th>
+              <th>Дата</th>
+              <th>Клиент</th>
+              <th>Направление</th>
+              <th>Менеджер</th>
+              <th class="sortable" id="sortAmountHeader" title="Нажмите для сортировки по сумме">
+                <span class="sort-indicator">
+                  Сумма
+                  <span id="sortIcon">↕</span>
+                </span>
+              </th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="dealsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span id="tableCountInfo">Показано сделок: 0</span>
+        <span id="tableSumInfo">Итого по выборке: 0 ₽</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // Набор реалистичных сделок за 2026 год (12 месяцев)
+      const DEALS_DATA = [
+        { id: "СД-2601", date: "2026-01-14", month: 0, client: "ООО «СеверСтальПром»", direction: "Корпоратив", manager: "Смирнов", amount: 1450000, status: "Оплачено" },
+        { id: "СД-2602", date: "2026-01-23", month: 0, client: "АО «ВолгаЛогистика»", direction: "Лицензии", manager: "Козлова", amount: 680000, status: "Оплачено" },
+        { id: "СД-2603", date: "2026-02-05", month: 1, client: "Торговый дом «Байкал»", direction: "Розница", manager: "Волков", amount: 420000, status: "Оплачено" },
+        { id: "СД-2604", date: "2026-02-19", month: 1, client: "ГК «ТехноСервис»", direction: "Сервис", manager: "Морозова", amount: 510000, status: "Оплачено" },
+        { id: "СД-2605", date: "2026-03-08", month: 2, client: "ПАО «УралЭнерго»", direction: "Корпоратив", manager: "Смирнов", amount: 1890000, status: "Оплачено" },
+        { id: "СД-2606", date: "2026-03-21", month: 2, client: "ООО «МедИнновации»", direction: "Лицензии", manager: "Козлова", amount: 740000, status: "Оплачено" },
+        { id: "СД-2607", date: "2026-04-04", month: 3, client: "Сеть аптек «Здоровье»", direction: "Розница", manager: "Волков", amount: 630000, status: "Оплачено" },
+        { id: "СД-2608", date: "2026-04-17", month: 3, client: "ООО «СибирьТелеком»", direction: "Корпоратив", manager: "Морозова", amount: 1320000, status: "Оплачено" },
+        { id: "СД-2609", date: "2026-05-06", month: 4, client: "ЗАО «АгроХолдинг»", direction: "Сервис", manager: "Смирнов", amount: 580000, status: "Оплачено" },
+        { id: "СД-2610", date: "2026-05-25", month: 4, client: "Банк «Горизонт»", direction: "Лицензии", manager: "Козлова", amount: 1540000, status: "Оплачено" },
+        { id: "СД-2611", date: "2026-06-11", month: 5, client: "ООО «НеваСтрой»", direction: "Корпоратив", manager: "Волков", amount: 1180000, status: "Оплачено" },
+        { id: "СД-2612", date: "2026-06-27", month: 5, client: "ИП Соколов Д.А.", direction: "Розница", manager: "Морозова", amount: 295000, status: "Оплачено" },
+        { id: "СД-2613", date: "2026-07-09", month: 6, client: "ГК «Дельта»", direction: "Лицензии", manager: "Смирнов", amount: 960000, status: "Оплачено" },
+        { id: "СД-2614", date: "2026-07-22", month: 6, client: "ООО «ЮгТранс»", direction: "Сервис", manager: "Козлова", amount: 475000, status: "Оплачено" },
+        { id: "СД-2615", date: "2026-08-12", month: 7, client: "АО «КамазКомплект»", direction: "Корпоратив", manager: "Волков", amount: 1620000, status: "Оплачено" },
+        { id: "СД-2616", date: "2026-08-26", month: 7, client: "Маркет «Полюс»", direction: "Розница", manager: "Морозова", amount: 540000, status: "Отложено" },
+        { id: "СД-2617", date: "2026-09-07", month: 8, client: "ООО «РусьИТ»", direction: "Лицензии", manager: "Козлова", amount: 1120000, status: "Оплачено" },
+        { id: "СД-2618", date: "2026-09-18", month: 8, client: "ПАО «ТатНефтьСервис»", direction: "Корпоратив", manager: "Смирнов", amount: 2150000, status: "Оплачено" },
+        { id: "СД-2619", date: "2026-10-03", month: 9, client: "ООО «АльфаРитейл»", direction: "Розница", manager: "Волков", amount: 710000, status: "Оплачено" },
+        { id: "СД-2620", date: "2026-10-16", month: 9, client: "ЗАО «ПромАвтоматика»", direction: "Сервис", manager: "Морозова", amount: 640000, status: "Оплачено" },
+        { id: "СД-2621", date: "2026-10-28", month: 9, client: "АО «ОлимпФинанс»", direction: "Лицензии", manager: "Козлова", amount: 1290000, status: "В работе" },
+        { id: "СД-2622", date: "2026-11-05", month: 10, client: "ООО «ВекторСвязь»", direction: "Корпоратив", manager: "Смирнов", amount: 1780000, status: "Оплачено" },
+        { id: "СД-2623", date: "2026-11-14", month: 10, client: "Сеть «Мир Электроники»", direction: "Розница", manager: "Волков", amount: 830000, status: "Оплачено" },
+        { id: "СД-2624", date: "2026-11-24", month: 10, client: "ООО «АрктикаСервис»", direction: "Сервис", manager: "Морозова", amount: 520000, status: "В работе" },
+        { id: "СД-2625", date: "2026-12-02", month: 11, client: "ГК «Монолит»", direction: "Корпоратив", manager: "Смирнов", amount: 2340000, status: "Оплачено" },
+        { id: "СД-2626", date: "2026-12-06", month: 11, client: "АО «СмартСофт»", direction: "Лицензии", manager: "Козлова", amount: 1410000, status: "Оплачено" },
+        { id: "СД-2627", date: "2026-12-11", month: 11, client: "Торговая сеть «Лазурь»", direction: "Розница", manager: "Волков", amount: 760000, status: "В работе" },
+        { id: "СД-2628", date: "2026-12-15", month: 11, client: "ООО «КвантумТех»", direction: "Сервис", manager: "Морозова", amount: 690000, status: "Оплачено" },
+        { id: "СД-2629", date: "2026-12-18", month: 11, client: "ПАО «ТрансМаш»", direction: "Корпоратив", manager: "Смирнов", amount: 1950000, status: "В работе" },
+        { id: "СД-2630", date: "2026-12-21", month: 11, client: "ООО «БиоФарм»", direction: "Лицензии", manager: "Козлова", amount: 880000, status: "Отложено" }
+      ];
+
+      const MONTHS_SHORT = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+      const MONTHS_FULL = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+      const CATEGORY_COLORS = {
+        "Корпоратив": "#2563eb",
+        "Лицензии": "#0d9488",
+        "Розница": "#0ea5e9",
+        "Сервис": "#6366f1"
+      };
+
+      // Базовый месячный план на весь отдел
+      const MONTHLY_PLAN_BASE = [2000000, 1400000, 2300000, 1900000, 2100000, 1750000, 1650000, 2050000, 2900000, 2600000, 2950000, 6800000];
+
+      // Предыдущие показатели для расчёта динамики по периодам
+      const PREV_PERIOD_METRICS = {
+        month: { revenueFactor: 0.87, dealsFactor: 0.83, avgFactor: 1.04, planDelta: 6.4 },
+        quarter: { revenueFactor: 0.84, dealsFactor: 0.88, avgFactor: 0.96, planDelta: 4.8 },
+        year: { revenueFactor: 0.81, dealsFactor: 0.86, avgFactor: 0.94, planDelta: 7.2 }
+      };
+
+      const state = {
+        period: "year", // month | quarter | year
+        manager: "all",
+        direction: "all",
+        status: "all",
+        search: "",
+        sortAmount: "none", // none | desc | asc
+        activeCategory: null
+      };
+
+      // DOM элементы
+      const periodBtns = document.querySelectorAll(".period-btn");
+      const managerFilter = document.getElementById("managerFilter");
+      const directionFilter = document.getElementById("directionFilter");
+      const exportBtn = document.getElementById("exportBtn");
+      const activePeriodLabel = document.getElementById("activePeriodLabel");
+
+      const kpiRevenueEl = document.getElementById("kpiRevenue");
+      const kpiRevenueDeltaEl = document.getElementById("kpiRevenueDelta");
+      const kpiDealsEl = document.getElementById("kpiDeals");
+      const kpiDealsDeltaEl = document.getElementById("kpiDealsDelta");
+      const kpiAvgCheckEl = document.getElementById("kpiAvgCheck");
+      const kpiAvgDeltaEl = document.getElementById("kpiAvgDelta");
+      const kpiPlanEl = document.getElementById("kpiPlan");
+      const kpiPlanBarEl = document.getElementById("kpiPlanBar");
+      const kpiPlanDeltaEl = document.getElementById("kpiPlanDelta");
+      const kpiPlanTargetEl = document.getElementById("kpiPlanTarget");
+
+      const revenueChartWrap = document.getElementById("revenueChartWrap");
+      const revenueChartSvg = document.getElementById("revenueChartSvg");
+      const chartTooltip = document.getElementById("chartTooltip");
+      const donutSvg = document.getElementById("donutSvg");
+      const donutCenterLabel = document.getElementById("donutCenterLabel");
+      const donutCenterValue = document.getElementById("donutCenterValue");
+      const categoryList = document.getElementById("categoryList");
+
+      const statusPills = document.querySelectorAll(".status-pill");
+      const searchInput = document.getElementById("searchInput");
+      const sortAmountHeader = document.getElementById("sortAmountHeader");
+      const sortIcon = document.getElementById("sortIcon");
+      const dealsTableBody = document.getElementById("dealsTableBody");
+      const tableCountInfo = document.getElementById("tableCountInfo");
+      const tableSumInfo = document.getElementById("tableSumInfo");
+      const toastEl = document.getElementById("toast");
+
+      // Форматирование валюты и дат
+      function formatCurrency(value) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(value)) + " ₽";
+      }
+
+      function formatCompactCurrency(value) {
+        if (value >= 1000000) {
+          return (value / 1000000).toFixed(1).replace(".", ",") + " млн ₽";
+        }
+        if (value >= 1000) {
+          return Math.round(value / 1000) + " тыс. ₽";
+        }
+        return Math.round(value) + " ₽";
+      }
+
+      function formatDateRu(isoDate) {
+        const [y, m, d] = isoDate.split("-");
+        return `${d}.${m}.${y}`;
+      }
+
+      // Определяем месяцы для выбранного периода
+      function getPeriodMonths() {
+        if (state.period === "month") return [11]; // Декабрь
+        if (state.period === "quarter") return [9, 10, 11]; // 4 квартал
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      }
+
+      function updatePeriodText() {
+        const labels = {
+          month: "Период: Декабрь 2026 (Месяц)",
+          quarter: "Период: IV квартал 2026 (Окт — Дек)",
+          year: "Период: 2026 год (Янв — Дек)"
+        };
+        activePeriodLabel.textContent = labels[state.period];
+      }
+
+      // Сделки с учетом фильтров шапки (период, менеджер, направление)
+      function getHeaderFilteredDeals() {
+        const months = getPeriodMonths();
+        return DEALS_DATA.filter((deal) => {
+          const matchPeriod = months.includes(deal.month);
+          const matchManager = state.manager === "all" || deal.manager === state.manager;
+          const matchDirection = state.direction === "all" || deal.direction === state.direction;
+          return matchPeriod && matchManager && matchDirection;
+        });
+      }
+
+      // Сделки для таблицы (учитывают также статус, поиск и сортировку)
+      function getTableDeals() {
+        const base = getHeaderFilteredDeals();
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = base.filter((deal) => {
+          const matchStatus = state.status === "all" || deal.status === state.status;
+          const matchQuery =
+            !q ||
+            deal.id.toLowerCase().includes(q) ||
+            deal.client.toLowerCase().includes(q) ||
+            deal.manager.toLowerCase().includes(q) ||
+            deal.direction.toLowerCase().includes(q);
+          return matchStatus && matchQuery;
+        });
+
+        const sorted = [...filtered];
+        if (state.sortAmount === "desc") {
+          sorted.sort((a, b) => b.amount - a.amount);
+        } else if (state.sortAmount === "asc") {
+          sorted.sort((a, b) => a.amount - b.amount);
+        } else {
+          sorted.sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        return sorted;
+      }
+
+      function setDeltaBadge(el, pct) {
+        const isUp = pct >= 0;
+        el.className = "delta-badge " + (isUp ? "up" : "down");
+        const sign = isUp ? "+" : "";
+        el.textContent = `${isUp ? "▲" : "▼"} ${sign}${pct.toFixed(1).replace(".", ",")}%`;
+      }
+
+      // Вычисление масштаба плана в зависимости от фильтров
+      function getScaledMonthlyPlan(monthIdx) {
+        let scale = 1;
+        if (state.manager !== "all") scale *= 0.27;
+        if (state.direction !== "all") scale *= 0.28;
+        return Math.round(MONTHLY_PLAN_BASE[monthIdx] * scale);
+      }
+
+      // Обновление KPI-карточек
+      function renderKPIs(deals) {
+        // Учитываем в выручке подтвержденные и активные сделки (исключая отложенные или показывая общую сумму не отложенных, либо по статусам).
+        // Чтобы цифры в KPI и таблице были прозрачны: берём все неотложенные сделки (или все, если отфильтровано) — используем "Оплачено" + "В работе" для фактической воронки, но для понятности возьмём все сделки кроме "Отложено", если такие есть.
+        const activeDeals = deals.filter((d) => d.status !== "Отложено");
+        const revenue = activeDeals.reduce((sum, d) => sum + d.amount, 0);
+        const count = deals.length;
+        const avgCheck = activeDeals.length > 0 ? revenue / activeDeals.length : 0;
+
+        const months = getPeriodMonths();
+        const planSum = months.reduce((sum, m) => sum + getScaledMonthlyPlan(m), 0);
+        const planPct = planSum > 0 ? (revenue / planSum) * 100 : 0;
+
+        const prevMeta = PREV_PERIOD_METRICS[state.period];
+        const revDelta = count > 0 ? ((1 / prevMeta.revenueFactor - 1) * 100) : 0;
+        const dealsDelta = count > 0 ? ((1 / prevMeta.dealsFactor - 1) * 100) : 0;
+        const avgDelta = count > 0 ? ((1 / prevMeta.avgFactor - 1) * 100) : 0;
+        const planDelta = count > 0 ? prevMeta.planDelta : 0;
+
+        kpiRevenueEl.textContent = formatCurrency(revenue);
+        kpiDealsEl.textContent = String(count);
+        kpiAvgCheckEl.textContent = formatCurrency(avgCheck);
+        kpiPlanEl.textContent = planPct.toFixed(1).replace(".", ",") + "%";
+
+        kpiPlanBarEl.style.width = Math.min(planPct, 100) + "%";
+        kpiPlanTargetEl.textContent = "План: " + formatCompactCurrency(planSum);
+
+        setDeltaBadge(kpiRevenueDeltaEl, revDelta);
+        setDeltaBadge(kpiDealsDeltaEl, dealsDelta);
+        setDeltaBadge(kpiAvgDeltaEl, avgDelta);
+        setDeltaBadge(kpiPlanDeltaEl, planDelta);
+      }
+
+      // Построение графика выручки по месяцам (чистый SVG)
+      function renderRevenueChart() {
+        const monthsToShow = state.period === "month" ? [6, 7, 8, 9, 10, 11] : getPeriodMonths();
+
+        // Берём сделки с учетом фильтра менеджера и направления (независимо от периода, если выбран "Месяц", чтобы показать тренд за последние 6 мес.)
+        const scopedDeals = DEALS_DATA.filter((d) => {
+          const matchManager = state.manager === "all" || d.manager === state.manager;
+          const matchDirection = state.direction === "all" || d.direction === state.direction;
+          return matchManager && matchDirection && d.status !== "Отложено";
+        });
+
+        const points = monthsToShow.map((mIdx) => {
+          const mDeals = scopedDeals.filter((d) => d.month === mIdx);
+          const fact = mDeals.reduce((s, d) => s + d.amount, 0);
+          const plan = getScaledMonthlyPlan(mIdx);
+          return {
+            monthIdx: mIdx,
+            short: MONTHS_SHORT[mIdx],
+            full: MONTHS_FULL[mIdx],
+            fact,
+            plan,
+            count: mDeals.length
+          };
+        });
+
+        const width = 720;
+        const height = 270;
+        const pad = { top: 20, right: 24, bottom: 34, left: 68 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const maxVal = Math.max(
+          ...points.map((p) => Math.max(p.fact, p.plan)),
+          500000
+        );
+        const niceMax = Math.ceil(maxVal / 500000) * 500000;
+
+        const getX = (i) =>
+          points.length === 1
+            ? pad.left + plotW / 2
+            : pad.left + (i / (points.length - 1)) * plotW;
+
+        const getY = (val) => pad.top + plotH - (val / niceMax) * plotH;
+
+        let svgHtml = `
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+        `;
+
+        // Горизонтальная сетка
+        const ticks = 4;
+        for (let t = 0; t <= ticks; t++) {
+          const val = (niceMax / ticks) * t;
+          const y = getY(val);
+          svgHtml += `
+            <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4" />
+            <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-weight="500">${formatCompactCurrency(val).replace(" ₽", "")}</text>
+          `;
+        }
+
+        // Линия плана (пунктир)
+        const planPath = points
+          .map((p, i) => `${i === 0 ? "M" : "L"} ${getX(i).toFixed(1)} ${getY(p.plan).toFixed(1)}`)
+          .join(" ");
+
+        svgHtml += `<path d="${planPath}" fill="none" stroke="#14b8a6" stroke-width="2" stroke-dasharray="5 5" />`;
+
+        // Заливка и линия факта
+        const factCoords = points.map((p, i) => ({ x: getX(i), y: getY(p.fact) }));
+        const linePath = factCoords
+          .map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+          .join(" ");
+
+        const areaPath =
+          linePath +
+          ` L ${factCoords[factCoords.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${factCoords[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+
+        svgHtml += `<path d="${areaPath}" fill="url(#areaGrad)" />`;
+        svgHtml += `<path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        // Подписи месяцев и интерактивные точки
+        points.forEach((p, i) => {
+          const cx = factCoords[i].x;
+          const cy = factCoords[i].y;
+          const isSelectedMonth = state.period === "month" && p.monthIdx === 11;
+
+          svgHtml += `
+            <text x="${cx}" y="${height - 10}" text-anchor="middle" fill="${isSelectedMonth ? "#2563eb" : "#64748b"}" font-size="11.5" font-weight="${isSelectedMonth ? "700" : "500"}">${p.short}</text>
+            <g class="chart-hover-group" data-idx="${i}" style="cursor: pointer;">
+              <line x1="${cx}" y1="${pad.top}" x2="${cx}" y2="${pad.top + plotH}" stroke="#cbd5e1" stroke-width="1" opacity="0" class="hover-guide" />
+              <circle cx="${cx}" cy="${cy}" r="14" fill="transparent" />
+              <circle cx="${cx}" cy="${cy}" r="${isSelectedMonth ? 6 : 4.5}" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" class="point-dot" />
+            </g>
+          `;
+        });
+
+        revenueChartSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        revenueChartSvg.innerHTML = svgHtml;
+
+        // Обработчики наведения на точки графика
+        const hoverGroups = revenueChartSvg.querySelectorAll(".chart-hover-group");
+        hoverGroups.forEach((group) => {
+          const idx = Number(group.dataset.idx);
+          const pt = points[idx];
+          const dot = group.querySelector(".point-dot");
+          const guide = group.querySelector(".hover-guide");
+
+          group.addEventListener("mouseenter", () => {
+            dot.setAttribute("r", "7");
+            guide.setAttribute("opacity", "1");
+
+            const pct = pt.plan > 0 ? Math.round((pt.fact / pt.plan) * 100) : 0;
+            chartTooltip.innerHTML = `
+              <div class="tooltip-title">${pt.full} 2026</div>
+              <div class="tooltip-row"><span>Факт:</span><strong>${formatCurrency(pt.fact)}</strong></div>
+              <div class="tooltip-row"><span>План:</span><strong>${formatCurrency(pt.plan)}</strong></div>
+              <div class="tooltip-row"><span>Выполнение:</span><strong>${pct}%</strong></div>
+              <div class="tooltip-row"><span>Сделок:</span><strong>${pt.count}</strong></div>
+            `;
+
+            const wrapRect = revenueChartWrap.getBoundingClientRect();
+            const dotRect = dot.getBoundingClientRect();
+            let left = dotRect.left - wrapRect.left + dotRect.width / 2;
+            const top = dotRect.top - wrapRect.top;
+
+            // Ограничиваем подсказку внутри контейнера
+            left = Math.max(90, Math.min(left, wrapRect.width - 90));
+
+            chartTooltip.style.left = `${left}px`;
+            chartTooltip.style.top = `${top}px`;
+            chartTooltip.classList.add("visible");
+          });
+
+          group.addEventListener("mouseleave", () => {
+            const isSelectedMonth = state.period === "month" && pt.monthIdx === 11;
+            dot.setAttribute("r", isSelectedMonth ? "6" : "4.5");
+            guide.setAttribute("opacity", "0");
+            chartTooltip.classList.remove("visible");
+          });
+        });
+      }
+
+      // Построение кольцевой диаграммы распределения по категориям
+      function renderCategoryChart(deals) {
+        const categories = ["Корпоратив", "Лицензии", "Розница", "Сервис"];
+        const activeDeals = deals.filter((d) => d.status !== "Отложено");
+        const total = activeDeals.reduce((s, d) => s + d.amount, 0);
+
+        const stats = categories
+          .map((cat) => {
+            const sum = activeDeals
+              .filter((d) => d.direction === cat)
+              .reduce((s, d) => s + d.amount, 0);
+            const pct = total > 0 ? (sum / total) * 100 : 0;
+            return { name: cat, sum, pct, color: CATEGORY_COLORS[cat] };
+          })
+          .sort((a, b) => b.sum - a.sum);
+
+        donutCenterLabel.textContent = "Итого";
+        donutCenterValue.textContent = formatCompactCurrency(total);
+
+        const r = 74;
+        const cx = 100;
+        const cy = 100;
+        const circumference = 2 * Math.PI * r;
+
+        let donutHtml = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="24" />`;
+
+        if (total > 0) {
+          let offset = 0;
+          stats.forEach((item) => {
+            if (item.sum <= 0) return;
+            const dash = (item.pct / 100) * circumference;
+            const gap = circumference - dash;
+            donutHtml += `
+              <circle
+                class="donut-segment"
+                data-cat="${item.name}"
+                cx="${cx}"
+                cy="${cy}"
+                r="${r}"
+                fill="none"
+                stroke="${item.color}"
+                stroke-width="24"
+                stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}"
+                stroke-dashoffset="${(-offset).toFixed(2)}"
+                transform="rotate(-90 ${cx} ${cy})"
+              />
+            `;
+            offset += dash;
+          });
+        }
+
+        donutSvg.innerHTML = donutHtml;
+
+        // Список категорий под диаграммой
+        categoryList.innerHTML = stats
+          .map(
+            (item) => `
+            <div class="category-item" data-cat="${item.name}">
+              <div class="category-item-top">
+                <span class="category-name">
+                  <span class="category-swatch" style="background: ${item.color};"></span>
+                  ${item.name}
+                </span>
+                <span class="category-stats">
+                  <span>${formatCompactCurrency(item.sum)}</span>
+                  <span>(${item.pct.toFixed(1).replace(".", ",")}%)</span>
+                </span>
+              </div>
+              <div class="category-bar-track">
+                <div class="category-bar-fill" style="width: ${item.pct}%; background: ${item.color};"></div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        // Интерактивное выделение категории при наведении
+        function highlightCategory(catName) {
+          const segments = donutSvg.querySelectorAll(".donut-segment");
+          const rows = categoryList.querySelectorAll(".category-item");
+
+          if (!catName) {
+            donutCenterLabel.textContent = "Итого";
+            donutCenterValue.textContent = formatCompactCurrency(total);
+            segments.forEach((s) => {
+              s.style.opacity = "1";
+              s.setAttribute("stroke-width", "24");
+            });
+            rows.forEach((row) => row.classList.remove("active"));
+            return;
+          }
+
+          const found = stats.find((s) => s.name === catName);
+          if (found) {
+            donutCenterLabel.textContent = found.name;
+            donutCenterValue.textContent = formatCompactCurrency(found.sum);
+          }
+
+          segments.forEach((s) => {
+            const match = s.dataset.cat === catName;
+            s.style.opacity = match ? "1" : "0.28";
+            s.setAttribute("stroke-width", match ? "28" : "24");
+          });
+
+          rows.forEach((row) => {
+            row.classList.toggle("active", row.dataset.cat === catName);
+          });
+        }
+
+        donutSvg.querySelectorAll(".donut-segment").forEach((seg) => {
+          seg.addEventListener("mouseenter", () => highlightCategory(seg.dataset.cat));
+          seg.addEventListener("mouseleave", () => highlightCategory(null));
+        });
+
+        categoryList.querySelectorAll(".category-item").forEach((row) => {
+          row.addEventListener("mouseenter", () => highlightCategory(row.dataset.cat));
+          row.addEventListener("mouseleave", () => highlightCategory(null));
+        });
+      }
+
+      // Рендер таблицы сделок
+      function renderTable() {
+        const deals = getTableDeals();
+
+        if (state.sortAmount === "desc") {
+          sortIcon.textContent = "↓";
+        } else if (state.sortAmount === "asc") {
+          sortIcon.textContent = "↑";
+        } else {
+          sortIcon.textContent = "↕";
+        }
+
+        if (deals.length === 0) {
+          dealsTableBody.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-state">
+                Сделки по выбранным фильтрам и поисковому запросу не найдены.
+              </td>
+            </tr>
+          `;
+          tableCountInfo.textContent = "Показано сделок: 0";
+          tableSumInfo.textContent = "Итого по выборке: 0 ₽";
+          return;
+        }
+
+        const statusClassMap = {
+          "Оплачено": "status-paid",
+          "В работе": "status-progress",
+          "Отложено": "status-postponed"
+        };
+
+        dealsTableBody.innerHTML = deals
+          .map(
+            (deal) => `
+            <tr>
+              <td><span class="deal-id">${deal.id}</span></td>
+              <td>${formatDateRu(deal.date)}</td>
+              <td><span class="client-name">${deal.client}</span></td>
+              <td>${deal.direction}</td>
+              <td>${deal.manager}</td>
+              <td class="deal-amount">${formatCurrency(deal.amount)}</td>
+              <td><span class="status-badge ${statusClassMap[deal.status]}">${deal.status}</span></td>
+            </tr>
+          `
+          )
+          .join("");
+
+        const totalSum = deals.reduce((s, d) => s + d.amount, 0);
+        tableCountInfo.textContent = `Показано сделок: ${deals.length}`;
+        tableSumInfo.textContent = `Итого по выборке: ${formatCurrency(totalSum)}`;
+      }
+
+      // Выгрузка отфильтрованной таблицы в CSV
+      function exportTableToCSV() {
+        const deals = getTableDeals();
+        if (deals.length === 0) {
+          showToast("Нет данных для выгрузки по текущим фильтрам.");
+          return;
+        }
+
+        const headers = ["Номер", "Дата", "Клиент", "Направление", "Менеджер", "Сумма (руб.)", "Статус"];
+        const escapeCell = (val) => `"${String(val).replace(/"/g, '""')}"`;
+
+        const rows = deals.map((d) =>
+          [
+            d.id,
+            formatDateRu(d.date),
+            d.client,
+            d.direction,
+            d.manager,
+            d.amount,
+            d.status
+          ]
+            .map(escapeCell)
+            .join(";")
+        );
+
+        // Добавляем UTF-8 BOM (\uFEFF) для корректного открытия кириллицы в Excel
+        const csvContent = "\uFEFF" + [headers.map(escapeCell).join(";"), ...rows].join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        const periodNames = { month: "месяц", quarter: "квартал", year: "год" };
+        link.href = url;
+        link.download = `пульс_продаж_${periodNames[state.period]}_2026.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Выгружено сделок: ${deals.length} (файл CSV готов)`);
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 3000);
+      }
+
+      // Полное обновление дашборда
+      function updateDashboard() {
+        updatePeriodText();
+        const headerDeals = getHeaderFilteredDeals();
+        renderKPIs(headerDeals);
+        renderRevenueChart();
+        renderCategoryChart(headerDeals);
+        renderTable();
+      }
+
+      // Слушатели событий
+      periodBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          periodBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.period = btn.dataset.period;
+          updateDashboard();
+        });
+      });
+
+      managerFilter.addEventListener("change", (e) => {
+        state.manager = e.target.value;
+        updateDashboard();
+      });
+
+      directionFilter.addEventListener("change", (e) => {
+        state.direction = e.target.value;
+        updateDashboard();
+      });
+
+      statusPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          statusPills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          state.status = pill.dataset.status;
+          renderTable();
+        });
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      sortAmountHeader.addEventListener("click", () => {
+        if (state.sortAmount === "none") state.sortAmount = "desc";
+        else if (state.sortAmount === "desc") state.sortAmount = "asc";
+        else state.sortAmount = "none";
+        renderTable();
+      });
+
+      exportBtn.addEventListener("click", exportTableToCSV);
+
+      // Первичная отрисовка
+      updateDashboard();
+    })();
+  </script>
+</body>
+</html>
